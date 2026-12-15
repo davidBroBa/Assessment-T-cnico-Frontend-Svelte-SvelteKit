@@ -7,6 +7,9 @@ export class InvalidCustomerPayloadError extends Error {
 	}
 }
 
+/** Conservative email shape: blocks URL/header tricks before the value reaches a `mailto:` link. */
+const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -33,10 +36,14 @@ function parseCustomer(value: unknown, index: number): Customer {
 	if (Number.isNaN(Date.parse(createdAt))) {
 		throw new InvalidCustomerPayloadError(`customers[${index}].created_at is not a valid date`);
 	}
+	const email = requireString(value, 'email', index);
+	if (!EMAIL_PATTERN.test(email)) {
+		throw new InvalidCustomerPayloadError(`customers[${index}].email is not a valid email`);
+	}
 	return {
 		id: requireString(value, 'id', index),
 		name: requireString(value, 'name', index),
-		email: requireString(value, 'email', index),
+		email,
 		status,
 		created_at: createdAt
 	};

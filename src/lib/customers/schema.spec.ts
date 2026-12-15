@@ -31,4 +31,11 @@ describe('parseCustomers', () => {
 		delete withoutEmail.email;
 		expect(() => parseCustomers([withoutEmail])).toThrow(/email/);
 	});
+
+	it.each(['not-an-email', 'a@b.com?cc=evil@x.com', 'javascript:alert(1)//@x.com'])(
+		'rejects an unsafe or malformed email: %s',
+		(email) => {
+			expect(() => parseCustomers([{ ...valid, email }])).toThrow(/email/);
+		}
+	);
 });
